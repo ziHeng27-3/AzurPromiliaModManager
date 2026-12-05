@@ -1,0 +1,85 @@
+{
+  "name": "azur-mod-manager",
+  "version": "0.1.0",
+  "description": "蓝色星原：旅谣 Mod 管理器 —— 文件级部署 + 挂起注入",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "author": "ziHeng27-3",
+  "license": "GPL-3.0",
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "koffi": "^3.4.0"
+  },
+  "build": {
+    "appId": "com.azur.modmanager",
+    "productName": "AzurModManager",
+    "asar": true,
+    "asarUnpack": [
+      "**/node_modules/koffi/**"
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "ui/**/*",
+      "node_modules/koffi/**/*",
+      "package.json",
+      "README.md",
+      "THIRD-PARTY-NOTICES.md",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "bundle",
+        "to": "bundle",
+        "filter": [
+          "**/*",
+          "!engine/Mods/**",
+          "!engine/ShaderCache/**",
+          "!engine/ShaderFromGame/**",
+          "!engine/AzurLua/logs/**",
+          "!engine/AzurLua/state/**",
+          "!engine/AzurLua/mods/**",
+          "!engine/AzurLua/config/**",
+          "!engine/AzurLua/enabled.ini",
+          "!engine/AzurLua/status.json",
+          "!engine/d3dx_user.ini",
+          "!engine/d3d11_log.txt"
+        ]
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "THIRD-PARTY-NOTICES.md",
+        "to": "THIRD-PARTY-NOTICES.md"
+      },
+      {
+        "from": "bundle/engine/3DMigoto",
+        "to": "3DMigoto-LICENSE",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "build/icon.ico",
+      "sign": false
+    },
+    "portable": {
+      "artifactName": "AzurModManager-${version}.exe"
+    }
+  }
+}
