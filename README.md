@@ -2,7 +2,7 @@
 
 《蓝色星原：旅谣》(Azur Promilia) 的 Mod 管理器。
 
-把 Mod 拖进来就能用，不用管它是什么格式、套了几层文件夹（7z自己解压去）。
+把 Mod 拖进来就能用，不用管它是什么格式、套了几层文件夹。
 
 纯 Electron（JavaScript / HTML / CSS）。
 
