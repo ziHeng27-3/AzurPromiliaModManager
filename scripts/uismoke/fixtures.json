@@ -1,0 +1,229 @@
+{
+  "conflicts": {
+    "items": [
+      {
+        "severity": "warn",
+        "kind": "same-class",
+        "title": "同时修改同一个游戏对象",
+        "detail": "两个 Mod 都会改写这个对象，同时启用时可能互相覆盖。表现为其中某个 Mod 时好时坏，或者两个都不生效。",
+        "advice": "如果发现某个 Mod 不生效，先试着停用另一个。不确定就先都留着，坏了再关。",
+        "mods": [
+          "camera.firstperson.fix",
+          "camera.nofade"
+        ],
+        "data": {
+          "cls": "Lens.Framework.Managers.CameraManager",
+          "names": [
+            "第一人称视角（修复测试）",
+            "角色反虚化"
+          ],
+          "files": [
+            {
+              "name": "第一人称视角（修复测试）",
+              "files": [
+                "adapter.lua"
+              ]
+            },
+            {
+              "name": "角色反虚化",
+              "files": [
+                "main.lua"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "severity": "warn",
+        "kind": "same-hash",
+        "title": "Starborn-女主 和 Starborn-GothicLolita 改了同一块几何",
+        "detail": "共 7 处几何块重叠（4659a6b6@i0:3000、6ee9b2ad@i0:80016、9c811314@i0:10638 等），另有 51 处整体 hash 也重复。游戏同一时刻只会应用其中一个，表现为其中一个不生效，或者来回闪。",
+        "advice": "同一角色的不同版本只留一个。如果分不清，先把其中一个关掉再看。",
+        "mods": [
+          "Starborn-女主",
+          "Starborn-GothicLolita"
+        ],
+        "data": {
+          "hashCount": 58,
+          "hashes": [
+            "4659a6b6@i0:3000",
+            "6ee9b2ad@i0:80016",
+            "9c811314@i0:10638",
+            "36c0a2b5@i0:168",
+            "ae04419f@i0:168",
+            "67e7a101@i0:26328",
+            "b3d441a3@i0:384",
+            "6df9efad09cfc3c3",
+            "860b6338614bfa16",
+            "9957bb1b9ea9f32c",
+            "a31ae8eadedb8a32",
+            "b41ed46ad43a36ac",
+            "dc95b97f22ede9be",
+            "836e88df",
+            "dd840aa0",
+            "2e22e471",
+            "9d99e342",
+            "debe8c44",
+            "51857ea1",
+            "83b4aafe",
+            "8ae0d972",
+            "a4fc3b70",
+            "3dc6e793",
+            "10fdeeea",
+            "a4715bde",
+            "fdc53687",
+            "aa04f71b",
+            "79ba3f53",
+            "e4c8b5dd",
+            "29abb8ae",
+            "14cb1c6d",
+            "f15dc181",
+            "7bb74ca1",
+            "2a11546b",
+            "46445535",
+            "2f805764",
+            "b78da8c3",
+            "792cd8bc",
+            "9cf0d7e1",
+            "b86be834",
+            "9c9ddb0a",
+            "c7df871b",
+            "fb5a0e9a",
+            "3760eaf8",
+            "82063a76",
+            "3b4f1b1749cd3030",
+            "07c7684bfbb920a2",
+            "930f4184ddbd6653",
+            "3fdbb1ed836faa60",
+            "3225c3a49fb571e0",
+            "a43a7318",
+            "d1d1c20da0f861a1",
+            "653678977f01e892",
+            "c803a3a5",
+            "24f46d0cfae8f9c5",
+            "3412d778adf96887",
+            "6f7a3cc8",
+            "fc58fdc1"
+          ],
+          "names": [
+            "Starborn-女主",
+            "Starborn-GothicLolita"
+          ],
+          "level": "exact"
+        }
+      },
+      {
+        "severity": "info",
+        "kind": "same-shader",
+        "title": "4 个 Mod 共用了同一批着色器",
+        "detail": "共 3 处（09d91b2eee7e232f、41fa76a8d8b511f7、76aee80bfa9d1fe0）。这些是游戏里所有角色都用的蒙皮 / 光照着色器，不是模型本身，多个 Mod 同时引用是正常现象。",
+        "advice": "可以完全不管。只有某个 Mod 单独启用也不生效时，才需要怀疑它和游戏版本对不上。",
+        "mods": [
+          "涂山小玉",
+          "Shalle",
+          "Starborn-女主",
+          "Starborn-GothicLolita"
+        ],
+        "data": {
+          "hashCount": 3,
+          "hashes": [
+            "09d91b2eee7e232f",
+            "41fa76a8d8b511f7",
+            "76aee80bfa9d1fe0"
+          ],
+          "names": [
+            "涂山小玉",
+            "Shalle",
+            "Starborn-女主",
+            "Starborn-GothicLolita"
+          ],
+          "level": "public"
+        }
+      }
+    ],
+    "total": 8,
+    "enabled": 7
+  },
+  "mods": [
+    {
+      "id": "camera.firstperson.fix",
+      "name": "第一人称视角（修复测试）",
+      "version": "0.1.2-fix1",
+      "type": "azurlua",
+      "enabled": true,
+      "description": "测试版：改进头部骨骼识别与身体/头部判定，避免身体被误隐藏。与原版互斥，只能启用一个。诊断输出到 %TEMP%\\fpfix.txt。",
+      "api": "azlua1",
+      "compatible": true
+    },
+    {
+      "id": "camera.nofade",
+      "name": "角色反虚化",
+      "version": "0.1.2",
+      "type": "azurlua",
+      "enabled": true,
+      "description": "关闭自机及宿舍人物的相机虚化；保留物理碰撞，退出宿舍恢复大世界 NPC 遮挡，停用时还原原参数。",
+      "api": "azlua1",
+      "compatible": true
+    },
+    {
+      "id": "涂山小玉",
+      "name": "涂山小玉",
+      "version": "",
+      "type": "3dmigoto",
+      "enabled": true,
+      "description": "10 个部件可分别切换，24 张贴图，22 个模型缓冲",
+      "api": "3dmigoto",
+      "compatible": true
+    },
+    {
+      "id": "ui.menu",
+      "name": "游戏内菜单",
+      "version": "0.1.0",
+      "type": "azurlua",
+      "enabled": false,
+      "description": "按 F9 打开设置面板。第一版只有一个视野（FOV）滑块，验证 UI 能用。",
+      "api": "azlua1",
+      "compatible": true
+    },
+    {
+      "id": "camera.freecam",
+      "name": "自由相机",
+      "version": "1.0.0",
+      "type": "azurlua",
+      "enabled": true,
+      "description": "F8 开关自由相机。开启后时间静止，WASD 前后左右移动，空格上升、Shift 下降，鼠标控制转向。再按 F8 恢复第三人称。",
+      "api": "azlua1",
+      "compatible": true
+    },
+    {
+      "id": "Shalle",
+      "name": "Shalle",
+      "version": "",
+      "type": "3dmigoto",
+      "enabled": true,
+      "description": "4 张贴图，5 个模型缓冲",
+      "api": "3dmigoto",
+      "compatible": true
+    },
+    {
+      "id": "Starborn-女主",
+      "name": "Starborn-女主",
+      "version": "",
+      "type": "3dmigoto",
+      "enabled": true,
+      "description": "9 张贴图，113 个模型缓冲",
+      "api": "3dmigoto",
+      "compatible": true
+    },
+    {
+      "id": "Starborn-GothicLolita",
+      "name": "Starborn-GothicLolita",
+      "version": "",
+      "type": "3dmigoto",
+      "enabled": true,
+      "description": "16 张贴图，28 个模型缓冲",
+      "api": "3dmigoto",
+      "compatible": true
+    }
+  ]
+}
