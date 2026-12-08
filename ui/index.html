@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="warm">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Azur Mod Manager</title>
+<script>
+  // 在 CSS 应用前就定好主题，避免首帧闪烁
+  (function () {
+    try {
+      var t = localStorage.getItem('amm-theme');
+      document.documentElement.setAttribute('data-theme', t === 'cool' ? 'cool' : 'warm');
+    } catch (e) {}
+  })();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="tb-drag">
+    <div class="tb-title">Azur Mod Manager</div>
+  </div>
+  <div class="theme-switch" id="themeSwitch">
+    <button class="theme-btn" data-theme="cool" title="赛博">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+    <button class="theme-btn active" data-theme="warm" title="暖色">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="tb-controls">
+    <button class="tb-btn" id="btnMin" title="最小化">
+      <svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+    <button class="tb-btn" id="btnMax" title="最大化">
+      <svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+    <button class="tb-btn tb-close" id="btnClose" title="关闭">
+      <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.2"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="shell">
+
+  <!-- ═══════════ 侧栏 ═══════════ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z" stroke="currentColor" stroke-width="1.6"/><path d="M12 12l9-5M12 12v10M12 12L3 7" stroke="currentColor" stroke-width="1.2" opacity=".5"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Azur Mod Manager</div>
+        <div class="brand-sub">蓝色星原 · 旅谣</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="mods">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>Mod 库</span>
+      </button>
+      <button class="nav-item" data-view="deploy">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>部署</span>
+      </button>
+      <button class="nav-item" data-view="conflicts" id="navConflicts">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L21.5 20H2.5L12 3.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.3v.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <span>冲突</span>
+        <span class="nav-badge" id="conflictBadge">0</span>
+      </button>
+      <button class="nav-item" data-view="diag">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 12h4l2-6 4 12 2-6h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>诊断</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1A1.7 1.7 0 008.9 19a1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1A1.7 1.7 0 005 8.9a1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 012.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 012.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <span>设置</span>
+      </button>
+      <button class="nav-item" data-view="about">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5M12 7.5v.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        <span>关于</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="status-chip" id="statusChip">
+        <span class="dot"></span>
+        <span id="statusText">检查中…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══════════ 主区域 ═══════════ -->
+  <main class="main">
+
+    <!-- ── 顶部工具条 ── -->
+    <header class="topbar">
+      <div class="path-display" id="pathDisplay">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span id="gamePath">未选择游戏 exe</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="btnPickGame">选择游戏 exe</button>
+        <div class="launch-group">
+          <button class="btn btn-primary" id="btnLaunch" disabled>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor"/></svg>
+            启动游戏
+          </button>
+          <button class="btn btn-primary launch-more" id="btnLaunchMenu" disabled title="更多启动方式">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="launch-dropdown" id="launchDropdown">
+            <div class="li-hint">不确定选哪个？看 Mod 卡片左上角：<b>AZURLUA</b> 的选第二项，<b>3DMIGOTO</b> 的选第一项。</div>
+            <button class="launch-item" data-mode="direct">
+              <div class="li-title">启动并注入 <span class="li-tag">外观 Mod</span></div>
+              <div class="li-desc">只加载改模型/贴图的 Mod。启动时会弹一次 UAC，要点「是」</div>
+            </button>
+            <button class="launch-item" data-mode="direct-lua">
+              <div class="li-title">启动并注入 + AzurLua <span class="li-tag warn">兼容全部</span></div>
+              <div class="li-desc">额外加载功能类 Mod（第一人称、反虚化、隐藏部件）。两类 Mod 都装了就选这个</div>
+            </button>
+            <div class="launch-sep"></div>
+            <button class="launch-item" data-mode="plain">
+              <div class="li-title">只启动（不加载 Mod）</div>
+              <div class="li-desc">调试用。游戏里不会有任何 Mod，怀疑是 Mod 导致崩溃时用它排除</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══════════ 视图：Mod 库 ═══════════ -->
+    <section class="view active" id="view-mods">
+      <div class="view-head">
+        <div>
+          <h1>Mod 库</h1>
+          <p class="muted" id="modCount">尚未加载</p>
+        </div>
+        <div class="view-head-actions">
+          <input type="search" class="search" id="modSearch" placeholder="搜索 Mod…">
+          <button class="btn btn-ghost" id="btnImport" title="也可以直接把文件拖进窗口">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v10m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            导入 Mod
+          </button>
+          <button class="btn btn-ghost" id="btnOpenRepo" title="打开 mods 文件夹">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" stroke="currentColor" stroke-width="1.6"/></svg>
+            打开仓库
+          </button>
+          <button class="btn btn-ghost" id="btnReload" title="游戏运行时，发送热键让加载器重新读取 Mod">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20 11a8 8 0 10-2.3 6.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 5v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            重载 Mod
+          </button>
+        </div>
+      </div>
+
+      <div class="tip-bar" id="tipBar">
+        <span class="tip-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 16v-4.5M12 8.2v.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span class="tip-text" id="tipImport">把 Mod 文件夹或压缩包拖进窗口即可导入，会自动识别类型并放到正确位置。点卡片可查看详情。</span>
+      </div>
+
+      <div class="mod-grid" id="modGrid">
+        <div class="empty-state" id="modEmpty">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/><path d="M9 12h6M12 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </div>
+          <p>还没有 Mod</p>
+          <span class="muted" id="emptyHint">把 Mod 文件夹或压缩包拖到窗口里，或者点右上角「导入 Mod」</span>
+          <div class="empty-steps">
+            <div class="empty-step"><b>1</b> 拖进来</div>
+            <div class="empty-step"><b>2</b> 点「启动游戏」</div>
+            <div class="empty-step"><b>3</b> UAC 弹窗点「是」</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 拖拽遮罩 -->
+    <div class="drop-overlay" id="dropOverlay">
+      <div class="drop-box">
+        <div class="drop-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <p>松手即可导入</p>
+        <span id="formatHint">支持文件夹 / 压缩包，自动识别 mod 类型</span>
+      </div>
+    </div>
+
+    <!-- ═══════════ 视图：运行环境 ═══════════ -->
+    <section class="view" id="view-deploy">
+      <div class="view-head">
+        <div>
+          <h1>运行环境</h1>
+          <p class="muted">加载器与游戏目录的状态</p>
+        </div>
+      </div>
+
+      <div class="tip-bar">
+        <span class="tip-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 16v-4.5M12 8.2v.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span class="tip-text">导入 Mod 时会自动部署到引擎，通常不需要手动操作这里的按钮。游戏启动不了时，先来这一页看状态。</span>
+      </div>
+
+      <div class="panel">
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">加载器引擎</div>
+            <div class="label-sub">d3d11.dll 与 d3dx.ini</div>
+          </div>
+          <div class="panel-control">
+            <span class="path-mini" id="sourcePath">检测中…</span>
+            <button class="btn btn-ghost btn-sm" id="btnInspectEngine">重新检测</button>
+            <button class="btn btn-ghost btn-sm" id="btnOpenEngine">打开目录</button>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">游戏目录</div>
+            <div class="label-sub">检查有无外来 DLL</div>
+          </div>
+          <div class="panel-control">
+            <span class="badge" id="gameBadge">未检测</span>
+            <button class="btn btn-ghost btn-sm" id="btnInspect">重新检测</button>
+            <button class="btn btn-danger btn-sm" id="btnCleanGame" disabled>清理</button>
+          </div>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnSync" disabled>
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            部署仓库到引擎
+          </button>
+        </div>
+      </div>
+
+      <div class="log-panel">
+        <div class="panel-head">
+          <div class="label-main">操作日志</div>
+          <button class="btn btn-ghost btn-sm" id="btnClearLog">清空</button>
+        </div>
+        <pre class="log" id="deployLog">等待操作…</pre>
+      </div>
+    </section>
+
+    <!-- ═══════════ 视图：诊断 ═══════════ -->
+    <!-- ═══════════ 视图：冲突 ═══════════ -->
+    <section class="view" id="view-conflicts">
+      <div class="view-head">
+        <div><h1>冲突</h1><div class="muted small" id="conflictSummary">检查中…</div></div>
+        <button class="btn btn-ghost" id="btnRecheckConflicts">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M20 11a8 8 0 10-2.3 6.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 5v6h-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          重新检查
+        </button>
+      </div>
+
+      <div class="tip-bar">
+        <span class="tip-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 16v-4.5M12 8.2v.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span class="tip-text">只检查已启用的 Mod。<b>红色</b>是确定冲突，<b>黄色</b>是可能互相干扰，<b>灰色</b>只是提示（比如多个角色共用同一个着色器，正常现象，不用管）。不一定会出问题，但如果某个 Mod 不生效，先看这里。</span>
+      </div>
+
+      <div id="conflictList"></div>
+    </section>
+
+    <section class="view" id="view-diag">
+      <div class="view-head">
+        <div>
+          <h1>诊断</h1>
+          <p class="muted">验证部署完整性与运行时状态</p>
+        </div>
+        <button class="btn btn-ghost" id="btnRunDiag">运行诊断</button>
+      </div>
+      <div class="diag-list" id="diagList">
+        <p class="muted">点击「运行诊断」开始检查</p>
+      </div>
+    </section>
+
+    <!-- ═══════════ 视图：设置 ═══════════ -->
+    <section class="view" id="view-settings">
+      <div class="view-head">
+        <div>
+          <h1>设置</h1>
+          <p class="muted">改动即时生效，保存在本机</p>
+        </div>
+      </div>
+
+      <div class="tip-bar">
+        <span class="tip-icon">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 16v-4.5M12 8.2v.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </span>
+        <span class="tip-text">不确定的地方保持默认即可。带「高级」标记的选项改错了可能启动失败，右侧可重置。</span>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="label-main">启动</div></div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">启动方式</div>
+            <div class="label-sub" id="launchModeHint">直接启动游戏并挂起注入</div>
+          </div>
+          <div class="panel-control">
+            <select class="input-select" id="setLaunchMode">
+              <option value="direct">直接启动并注入（推荐）</option>
+              <option value="launcher">经由官方启动器</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">默认加载 AzurLua</div>
+            <div class="label-sub">启动时一并注入 AzurLua，功能类 Mod 需要它。有 AZURLUA 标记的 Mod 不开启就不会生效</div>
+          </div>
+          <div class="panel-control">
+            <label class="switch"><input type="checkbox" id="setUseAzurLua"><span class="track"></span></label>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">启动前同步 Mod</div>
+            <div class="label-sub">把 mods\ 仓库部署到引擎。关掉后，新导入的 Mod 要手动部署才会生效</div>
+          </div>
+          <div class="panel-control">
+            <label class="switch"><input type="checkbox" id="setDeployBefore"><span class="track"></span></label>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">自动清理游戏目录</div>
+            <div class="label-sub">启动前自动移走游戏目录里的外来 DLL。不确定就关着，用「运行环境」页手动清理</div>
+          </div>
+          <div class="panel-control">
+            <label class="switch"><input type="checkbox" id="setAutoClean"><span class="track"></span></label>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">观察存活时长</div>
+            <div class="label-sub">注入后等多久判断游戏是否退出。游戏加载慢的机器可以调大，避免误报</div>
+          </div>
+          <div class="panel-control">
+            <input type="number" class="input-num" id="setVerifyMs" min="1000" max="60000" step="500">
+            <span class="muted small">ms</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="label-main">加载器文件</div></div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">主加载器 DLL</div>
+            <div class="label-sub" id="loaderDllHint">留空使用内置的 d3d11.dll</div>
+          </div>
+          <div class="panel-control">
+            <span class="path-mini" id="setLoaderPath">（内置）</span>
+            <button class="btn btn-ghost btn-sm" id="btnPickLoader">选择</button>
+            <button class="btn btn-ghost btn-sm" id="btnResetLoader">重置</button>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">AzurLua DLL</div>
+            <div class="label-sub" id="luaDllHint">留空使用内置的 AzurLuaBootstrap.dll</div>
+          </div>
+          <div class="panel-control">
+            <span class="path-mini" id="setLuaPath">（内置）</span>
+            <button class="btn btn-ghost btn-sm" id="btnPickLua">选择</button>
+            <button class="btn btn-ghost btn-sm" id="btnResetLua">重置</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="label-main">高级</div></div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">启动参数</div>
+            <div class="label-sub">传给游戏 exe 的命令行。删掉 -start= 会弹「请使用启动器」</div>
+          </div>
+          <div class="panel-control">
+            <input type="text" class="input-text" id="setLaunchArgs" spellcheck="false">
+            <button class="btn btn-ghost btn-sm" id="btnResetArgs">重置</button>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">Mod 仓库</div>
+            <div class="label-sub" id="setRepoPath">—</div>
+          </div>
+          <div class="panel-control">
+            <button class="btn btn-ghost btn-sm" id="btnSetOpenRepo">打开</button>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">加载器引擎</div>
+            <div class="label-sub" id="setEnginePath">—</div>
+          </div>
+          <div class="panel-control">
+            <button class="btn btn-ghost btn-sm" id="btnSetOpenEngine">打开</button>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">配置目录</div>
+            <div class="label-sub">设置文件存放位置</div>
+          </div>
+          <div class="panel-control">
+            <button class="btn btn-ghost btn-sm" id="btnSetOpenData">打开</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="label-main">调试</div></div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">3DMigoto 调试日志</div>
+            <div class="label-sub">开启后 engine 目录会生成 d3d11_log.txt，记录详细的加载过程。Mod 不生效时用它排查</div>
+          </div>
+          <div class="panel-control">
+            <label class="switch"><input type="checkbox" id="setDebugLog"><span class="track"></span></label>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">日志文件</div>
+            <div class="label-sub" id="setLogPath">—</div>
+          </div>
+          <div class="panel-control">
+            <button class="btn btn-ghost btn-sm" id="btnOpenLogDir">打开目录</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="label-main">外观</div></div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">主题</div>
+            <div class="label-sub">暖色是浅米色，赛博是黑底霓虹绿</div>
+          </div>
+          <div class="panel-control">
+            <select class="input-select" id="setTheme">
+              <option value="warm">暖色（浅）</option>
+              <option value="cool">赛博（深）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">记住窗口大小</div>
+            <div class="label-sub">下次打开恢复上次的位置和尺寸</div>
+          </div>
+          <div class="panel-control">
+            <label class="switch"><input type="checkbox" id="setRememberWindow"><span class="track"></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="label-main">快捷键</div></div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">显示 / 隐藏窗口</div>
+            <div class="label-sub">游戏运行时快速调出管理器</div>
+          </div>
+          <div class="panel-control">
+            <input type="text" class="input-text" id="setHotkeyShow" placeholder="留空表示禁用">
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">快速启动游戏</div>
+            <div class="label-sub">在任意窗口按下即可启动并注入</div>
+          </div>
+          <div class="panel-control">
+            <input type="text" class="input-text" id="setHotkeyLaunch" placeholder="留空表示禁用">
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-sub">格式示例：<code>CommandOrControl+Shift+M</code>、<code>F9</code>、<code>Alt+Q</code>。改完需要重启程序生效。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="label-main">数据</div></div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">着色器缓存</div>
+            <div class="label-sub" id="setCacheInfo">—</div>
+          </div>
+          <div class="panel-control">
+            <button class="btn btn-ghost btn-sm" id="btnClearCache">清理</button>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">配置文件</div>
+            <div class="label-sub">导出后可在另一台机器导入</div>
+          </div>
+          <div class="panel-control">
+            <button class="btn btn-ghost btn-sm" id="btnExportCfg">导出</button>
+            <button class="btn btn-ghost btn-sm" id="btnImportCfg">导入</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="label-main">维护</div></div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="btnSetRedeploy">重新部署全部 Mod</button>
+          <button class="btn btn-ghost" id="btnSetReset">恢复默认设置</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ 视图：关于 ═══════════ -->
+    <section class="view" id="view-about">
+      <div class="view-head"><div><h1>关于</h1></div></div>
+
+      <div class="panel">
+        <div class="about-block">
+          <h3>它是怎么工作的</h3>
+          <p>点「启动游戏」后，管理器按顺序做这几件事：</p>
+          <ol class="about-steps">
+            <li><code>CreateProcessW</code> 以挂起状态创建游戏进程</li>
+            <li><code>VirtualAllocEx</code> 在游戏进程里分配一块内存</li>
+            <li><code>WriteProcessMemory</code> 把加载器路径写进去</li>
+            <li><code>CreateRemoteThread</code> + <code>LoadLibraryW</code> 加载加载器</li>
+            <li><code>ResumeThread</code> 恢复游戏运行</li>
+          </ol>
+          <p>加载器和 AzurLua 都放在本程序的 <code>bundle\engine\</code>，<b>不会写进游戏目录</b>。</p>
+          <p>先挂起再注入，是为了在游戏自己的代码跑起来之前完成加载，避免和初始化流程抢时序。</p>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="about-block">
+          <h3>会动什么，不会动什么</h3>
+          <ul>
+            <li>只修改游戏进程里内存中的渲染状态和游戏对象</li>
+            <li>不修改游戏本体文件、存档、网络封包</li>
+            <li>不写游戏 exe 目录（那里放什么东西会被反作弊盯上）</li>
+            <li>Mod 文件都在本程序的 <code>mods\</code>，删掉就等于没装过</li>
+          </ul>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="about-block">
+          <h3>需要知道的事</h3>
+          <ul>
+            <li>注入需要管理员权限，每次启动都会弹一次 UAC</li>
+            <li>游戏更新后，加载器或 AzurLua 可能需要跟着更新，否则 Mod 不生效</li>
+            <li>蓝色星原是在线游戏，第三方模块的使用需要你自己判断风险</li>
+            <li>本工具不做修改数值、自动战斗一类的事，只改渲染与界面</li>
+          </ul>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="about-block">
+          <h3>第三方组件</h3>
+          <ul>
+            <li><b>3DMigoto</b>（<code>d3d11.dll</code>）— GPLv3，作者 bo3b 及贡献者</li>
+            <li><b>AzurLua</b>（<code>AzurLuaHost.dll</code> 等）— MIT，作者 horizon8964</li>
+            <li><b>Electron</b> — MIT</li>
+            <li><b>koffi</b> — MIT，作者 Niels Martignène</li>
+          </ul>
+          <div class="notice-btns">
+            <button class="btn btn-ghost btn-sm" id="btnOpenNotices">第三方许可声明</button>
+            <button class="btn btn-ghost btn-sm" id="btnOpenLicense">本项目许可 (GPL-3.0)</button>
+          </div>
+        </div>
+
+        <div class="panel-divider"></div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">配置目录</div>
+            <div class="label-sub">设置文件存放位置</div>
+          </div>
+          <div class="panel-control">
+            <button class="btn btn-ghost btn-sm" id="btnOpenData">打开</button>
+          </div>
+        </div>
+
+        <div class="panel-row">
+          <div class="panel-label">
+            <div class="label-main">版本</div>
+            <div class="label-sub" id="verText">—</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ═══════════ Mod 详情抽屉 ═══════════ -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="modDrawer">
+  <header class="drawer-head">
+    <div class="drawer-title">
+      <h2 id="dTitle">Mod 详情</h2>
+      <span class="muted small" id="dSub"></span>
+    </div>
+    <button class="icon-btn" id="dClose" title="关闭">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+  <div class="drawer-body" id="dBody"></div>
+</aside>
+
+<!-- ═══════════ 重复 Mod 确认框 ═══════════ -->
+<div class="modal-mask" id="dupMask">
+  <div class="modal" id="dupModal">
+    <div class="modal-head">
+      <h3 id="dupTitle">发现重复的 Mod</h3>
+    </div>
+    <div class="modal-body" id="dupBody"></div>
+    <div class="modal-foot" id="dupFoot"></div>
+  </div>
+</div>
+
+<div class="toast-host" id="toastHost"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

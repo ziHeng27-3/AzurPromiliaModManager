@@ -1,0 +1,42 @@
+# deps
+node_modules/
+
+# build output
+dist/
+*.exe
+
+# runtime generated (do not commit)
+bundle/engine/AzurLua/logs/
+bundle/engine/AzurLua/state/
+bundle/engine/AzurLua/mods/
+bundle/engine/AzurLua/config/
+bundle/engine/AzurLua/enabled.ini
+bundle/engine/AzurLua/status.json
+bundle/engine/Mods/
+bundle/engine/ShaderCache/
+bundle/engine/d3dx_user.ini
+
+# user mod repository
+mods/
+
+# temp
+*.log
+*.bmp
+*.tmp
+_*.txt
+.DS_Store
+Thumbs.db
+
+# 加载器旧版本备份（本地回滚用，不发出去）
+bundle/engine/*.bak
+
+# UI 冒烟测试产物
+scripts/uismoke/out/
+
+# dev scripts
+start.bat
+launcher.ps1
+selftest.js
+
+# 版本发布说明草稿（内容已并入 README 更新记录）
+0.1.*.md
