@@ -1,6 +1,23 @@
 'use strict';
 
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const i18n = require('./lib/i18n');
+
+// 界面语言：同步拿一次，页面脚本执行前就定好，避免先闪一下中文
+const langInfo = (() => {
+  try { return ipcRenderer.sendSync('i18n:get'); } catch { return { lang: 'zh-CN', setting: 'auto' }; }
+})();
+i18n.setLang(langInfo.lang);
+
+contextBridge.exposeInMainWorld('i18n', {
+  lang: i18n.getLang(),
+  setting: langInfo.setting,
+  languages: i18n.languages(),
+  messages: i18n.messages(),
+  t: (key, ...args) => i18n.t(key, ...args),
+  // 保存语言设置；调用方随后 location.reload()
+  setLanguage: (setting) => ipcRenderer.invoke('i18n:set', setting),
+});
 
 contextBridge.exposeInMainWorld('api', {
   // 状态
